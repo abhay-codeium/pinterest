@@ -1,6 +1,6 @@
 import { User } from '../models/user';
 import * as userAuth from '../actions/user-auth';
-import { Observable } from 'rxjs/Observable';
+import { Observable } from 'rxjs';
 import { createSelector } from 'reselect';
 
 export interface State {
@@ -8,8 +8,8 @@ export interface State {
   user: User | null;
   entities: {[id: string]: User};
   ids: string[];
-  selectedUserId: string;
-  access_token: string;
+  selectedUserId: string | null;
+  access_token: string | null;
 }
 
 const initialState: State = {
@@ -59,8 +59,8 @@ export const getSelectedId = (state: State) => state.selectedUserId;
 
 export const getAuthStatus = (state: State) => state.isAuthenticated && state.access_token != null;
 
-export const getUser = (state: State) => new User(state.user);
+export const getUser = (state: State) => state.user ? new User(state.user) : null;
 
 export const getSelected = createSelector(getEntities, getSelectedId, (entities, selectedId) => {
-  return entities[selectedId];
+  return selectedId ? entities[selectedId] : null;
 });

@@ -1,7 +1,6 @@
 import '@ngrx/core/add/operator/select';
-import 'rxjs/add/operator/switchMap';
-import 'rxjs/add/operator/let';
-import { Observable } from 'rxjs/Observable';
+import { switchMap } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 /**
  * The compose function is one of our most handy tools. In basic terms, you give
@@ -94,7 +93,7 @@ export function reducer(state: any, action: any) {
  * ```ts
  * class MyComponent {
  * 	constructor(state$: Observable<State>) {
- * 	  this.userAuthState$ = state$.let(getUserAuthState);
+ * 	  this.userAuthState$ = state$.pipe(getUserAuthState);
  * 	}
  * }
  * ```

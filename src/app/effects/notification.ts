@@ -1,8 +1,7 @@
-import 'rxjs/add/operator/map';
-import 'rxjs/add/operator/filter';
+import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Actions, Effect } from '@ngrx/effects';
-import { Observable } from 'rxjs/Observable';
+import { Observable } from 'rxjs';
 import { Action, Store } from '@ngrx/store';
 import { AppState } from '../reducers/index';
 import * as notification from '../actions/notification';
@@ -17,15 +16,21 @@ export class NotificationEffects {
 
   @Effect() showProgress$: Observable<Action> = this.actions$
     .ofType(notification.ActionTypes.SHOW_PROGRESS)
-    .map(() => new notification.ShowProgressSuccessAction())
+    .pipe(
+      map(() => new notification.ShowProgressSuccessAction())
+    )
   
   @Effect() completeProgress$: Observable<Action> = this.actions$
     .ofType(notification.ActionTypes.COMPLETE_PROGRESS)
-    .map(() => new notification.CompleteProgressSuccessAction())
+    .pipe(
+      map(() => new notification.CompleteProgressSuccessAction())
+    )
 
   @Effect() showNotification$: Observable<Action> = this.actions$
     .ofType(notification.ActionTypes.POP_NOTIFICATION)
-    .map(action => action.payload)
-    .map((toastr: Toastr) => new notification.PopNotificationSuccessAction(toastr))
+    .pipe(
+      map(action => action.payload),
+      map((toastr: Toastr) => new notification.PopNotificationSuccessAction(toastr))
+    )
 
 }

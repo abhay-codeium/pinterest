@@ -3,13 +3,15 @@ import {
   Component,
   OnInit,
   OnDestroy,
-  AfterViewInit,
+  AfterViewInit
+} from '@angular/core';
+import {
   state,
   transition,
   trigger,
   style,
   animate
-} from '@angular/core';
+} from '@angular/animations';
 
 declare var $: any;
 

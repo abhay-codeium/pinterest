@@ -1,10 +1,10 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HttpModule, XHRBackend, RequestOptions } from '@angular/http';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { AngularFireModule, AuthProviders, AuthMethods } from 'angularfire2';
 import { StoreModule, Store } from '@ngrx/store';
-import { RouterStoreModule } from '@ngrx/router-store';
+import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { routes, AppRoutes } from './app.routes';
 import { RouterModule } from '@angular/router';
 import { EffectsModule } from '@ngrx/effects';
@@ -49,23 +49,14 @@ export const firebaseConfig = {
 };
 
 export function httpInterceptor(
-  backend: XHRBackend,
-  defaultOptions: RequestOptions,
+  httpClient: HttpClient,
   loaderService: LoaderService,
   store: Store<AppState>
 ) {
   loaderService = new LoaderService(store);
-  return new HttpService(backend, defaultOptions, loaderService);
+  return new HttpService(httpClient, loaderService);
 }
 
-// adding rx operators
-import 'rxjs/add/operator/map';
-import 'rxjs/add/operator/filter';
-import 'rxjs/add/operator/switchMap';
-import 'rxjs/add/operator/catch';
-import 'rxjs/add/operator/do';
-import 'rxjs/add/operator/finally';
-import 'rxjs/add/observable/of';
 
 @NgModule({
   declarations: [
@@ -84,24 +75,17 @@ import 'rxjs/add/observable/of';
     BrowserModule,
     FormsModule,
     ReactiveFormsModule,
-    HttpModule,
+    HttpClientModule,
     AppRoutes,
     AngularFireModule.initializeApp(firebaseConfig, {
       provider: AuthProviders.Google,
       method: AuthMethods.Popup
     }),
     RouterModule.forRoot(routes),
-    StoreModule.provideStore(reducer, {
-      router: {
-        path: window.location.pathname + window.location.search
-      }
-    }),
+    StoreModule.forRoot(reducer),
     // StoreDevtoolsModule.instrumentOnlyWithExtension(),
-    RouterStoreModule.connectRouter(),
-    EffectsModule.run(UserAuthEffects),
-    EffectsModule.run(PinEffects),
-    EffectsModule.run(CommentEffects),
-    EffectsModule.run(NotificationEffects),
+    StoreRouterConnectingModule.forRoot(),
+    EffectsModule.forRoot([UserAuthEffects, PinEffects, CommentEffects, NotificationEffects]),
     MasonryModule,
     InfiniteScrollModule,
     SlimLoadingBarModule.forRoot(),
@@ -116,7 +100,7 @@ import 'rxjs/add/observable/of';
     {
       provide: HttpService,
       useFactory: httpInterceptor,
-      deps: [ XHRBackend, RequestOptions, LoaderService, Store]
+      deps: [HttpClient, LoaderService, Store]
     },
     ToasterService,
     CanActivateViaAuthGuard,

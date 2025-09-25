@@ -1,37 +1,28 @@
 import { Injectable } from '@angular/core';
-import {
-  Http,
-  ConnectionBackend,
-  RequestOptions,
-  RequestOptionsArgs,
-  Response,
-  Headers,
-  Request
-} from '@angular/http';
-import { Observable } from 'rxjs/Observable';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { catchError, tap, finalize } from 'rxjs/operators';
 import { LoaderService } from "./loader";
 import { environment } from '../../environments/environment';
 import { AppState } from '../reducers/index';
 
 @Injectable()
-export class HttpService extends Http {
+export class HttpService {
 
   constructor(
-    backend: ConnectionBackend,
-    defaultOptions: RequestOptions,
+    private httpClient: HttpClient,
     public loaderService: LoaderService
   ) {
-    super(backend, defaultOptions);
   }
 
   /**
    * Performs any type of http request.
    * @param url
    * @param options
-   * @returns {Observable<Response>}
+   * @returns {Observable<any>}
    */
-  request(url: string | Request, options?: RequestOptionsArgs): Observable<Response> {
-    return super.request(url, options);
+  request(url: string, options?: any): Observable<any> {
+    return this.httpClient.request('GET', url, options);
   }
 
   /**
@@ -40,22 +31,25 @@ export class HttpService extends Http {
    * @param options
    * @returns {Observable<>}
    */
-  get(url: string, options?: RequestOptionsArgs): Observable<any> {
+  get(url: string, options?: any): Observable<any> {
     this.requestInterceptor();
-    return super.get(this.getFullUrl(url), this.requestOptions(options))
-      .catch(this.onCatch)
-      .do((res: Response) => {
-        this.onSubscribeSuccess(res);
-      }, (error: any) => {
-        this.onSubscribeError(error);
-      })
-      .finally(() => {
-        this.onFinally();
-      });
+    return this.httpClient.get(this.getFullUrl(url), this.requestOptions(options))
+      .pipe(
+        tap((res: any) => {
+          this.onSubscribeSuccess(res);
+        }),
+        catchError((error: any) => {
+          this.onSubscribeError(error);
+          return this.onCatch(error, new Observable());
+        }),
+        finalize(() => {
+          this.onFinally();
+        })
+      );
   }
 
-  getLocal(url: string, options?: RequestOptionsArgs): Observable<any> {
-    return super.get(url, options);
+  getLocal(url: string, options?: any): Observable<any> {
+    return this.httpClient.get(url, options);
   }
 
   /**
@@ -65,18 +59,21 @@ export class HttpService extends Http {
    * @param options
    * @returns {Observable<>}
    */
-  post(url: string, body: any, options?: RequestOptionsArgs): Observable<any> {
+  post(url: string, body: any, options?: any): Observable<any> {
     this.requestInterceptor();
-    return super.post(this.getFullUrl(url), body, this.requestOptions(options))
-      .catch(this.onCatch)
-      .do((res: Response) => {
-        this.onSubscribeSuccess(res);
-      }, (error: any) => {
-        this.onSubscribeError(error);
-      })
-      .finally(() => {
-        this.onFinally();
-      });
+    return this.httpClient.post(this.getFullUrl(url), body, this.requestOptions(options))
+      .pipe(
+        tap((res: any) => {
+          this.onSubscribeSuccess(res);
+        }),
+        catchError((error: any) => {
+          this.onSubscribeError(error);
+          return this.onCatch(error, new Observable());
+        }),
+        finalize(() => {
+          this.onFinally();
+        })
+      );
   }
 
   /**
@@ -86,18 +83,21 @@ export class HttpService extends Http {
    * @param options
    * @returns {Observable<>}
    */
-  put(url: string, body: any, options?: RequestOptionsArgs): Observable<any> {
+  put(url: string, body: any, options?: any): Observable<any> {
     this.requestInterceptor();
-    return super.put(this.getFullUrl(url), body, this.requestOptions(options))
-      .catch(this.onCatch)
-      .do((res: Response) => {
-        this.onSubscribeSuccess(res);
-      }, (error: any) => {
-        this.onSubscribeError(error);
-      })
-      .finally(() => {
-        this.onFinally();
-      });
+    return this.httpClient.put(this.getFullUrl(url), body, this.requestOptions(options))
+      .pipe(
+        tap((res: any) => {
+          this.onSubscribeSuccess(res);
+        }),
+        catchError((error: any) => {
+          this.onSubscribeError(error);
+          return this.onCatch(error, new Observable());
+        }),
+        finalize(() => {
+          this.onFinally();
+        })
+      );
   }
 
   /**
@@ -106,34 +106,37 @@ export class HttpService extends Http {
    * @param options
    * @returns {Observable<>}
    */
-  delete(url: string, options?: RequestOptionsArgs): Observable<any> {
+  delete(url: string, options?: any): Observable<any> {
     this.requestInterceptor();
-    return super.delete(this.getFullUrl(url), this.requestOptions(options))
-      .catch(this.onCatch)
-      .do((res: Response) => {
-        this.onSubscribeSuccess(res);
-      }, (error: any) => {
-        this.onSubscribeError(error);
-      })
-      .finally(() => {
-        this.onFinally();
-      });
+    return this.httpClient.delete(this.getFullUrl(url), this.requestOptions(options))
+      .pipe(
+        tap((res: any) => {
+          this.onSubscribeSuccess(res);
+        }),
+        catchError((error: any) => {
+          this.onSubscribeError(error);
+          return this.onCatch(error, new Observable());
+        }),
+        finalize(() => {
+          this.onFinally();
+        })
+      );
   }
 
 
   /**
    * Request options.
    * @param options
-   * @returns {RequestOptionsArgs}
+   * @returns {any}
    */
-  private requestOptions(options?: RequestOptionsArgs): RequestOptionsArgs {
+  private requestOptions(options?: any): any {
     if (options == null) {
-      options = new RequestOptions();
+      options = {};
     }
     if (options.headers == null) {
-      options.headers = new Headers({
+      options.headers = new HttpHeaders({
         'Authorization': `Basic ${environment.basic_auth_token}`,
-        'X-Auth-Token': localStorage.getItem('access_token')
+        'X-Auth-Token': localStorage.getItem('access_token') || ''
       });
     }
     return options;
@@ -170,14 +173,14 @@ export class HttpService extends Http {
    */
   private onCatch(error: any, caught: Observable<any>): Observable<any> {
     this.loaderService.popError();
-    return Observable.throw(error);
+    throw error;
   }
 
   /**
    * onSubscribeSuccess
    * @param res
    */
-  private onSubscribeSuccess(res: Response): void {
+  private onSubscribeSuccess(res: any): void {
   }
 
   /**

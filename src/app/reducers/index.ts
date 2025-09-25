@@ -1,7 +1,4 @@
-import '@ngrx/core/add/operator/select';
-import 'rxjs/add/operator/switchMap';
-import 'rxjs/add/operator/let';
-import { Observable } from 'rxjs/Observable';
+import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 /**
  * The compose function is one of our most handy tools. In basic terms, you give
@@ -11,7 +8,6 @@ import { environment } from '../../environments/environment';
  *
  * More: https://drboolean.gitbooks.io/mostly-adequate-guide/content/ch5.html
  */
-import { compose } from '@ngrx/core/compose';
 
 /**
  * storeFreeze prevents state from being mutated. When mutation occurs, an
@@ -71,8 +67,8 @@ const reducers = {
   router: routerReducer
 };
 
-const developmentReducer: ActionReducer<AppState> = compose(storeFreeze, combineReducers)(reducers);
-const productionReducer: ActionReducer<AppState> = combineReducers(reducers);
+const developmentReducer: ActionReducer<any> = storeFreeze(combineReducers(reducers));
+const productionReducer: ActionReducer<any> = combineReducers(reducers);
 
 export function reducer(state: any, action: any) {
   if (environment.production) {

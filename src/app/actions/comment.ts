@@ -68,7 +68,7 @@ export class AddCommentSuccessAction implements Action {
 export class DeleteCommentAction implements Action {
   type = ActionTypes.DELETE_COMMENT
 
-  constructor(public payload: Comment){};
+  constructor(public payload: string){};
 }
 
 export class DeleteCommentSuccessAction implements Action {

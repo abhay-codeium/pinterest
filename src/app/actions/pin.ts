@@ -94,7 +94,7 @@ export class SavePinSuccessAction implements Action {
 export class DeletePinAction implements Action {
   type = ActionTypes.DELETE_PIN
 
-  constructor(public payload: Pin){};
+  constructor(public payload: string){};
 }
 
 export class DeletePinSuccessAction implements Action {

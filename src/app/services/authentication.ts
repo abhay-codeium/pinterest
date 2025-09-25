@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AngularFire, AuthProviders, AngularFireDatabase } from 'angularfire2';
 import { User } from '../models/user';
-import { Observable } from 'rxjs/Observable';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ApiUrl } from '../app.api-url';
 import { HttpService } from './http';
@@ -15,9 +16,8 @@ export class AuthenticationService {
     public db: AngularFireDatabase,
     public http: HttpService,
   ) {
-    this.userAuth = this.af.auth.map(
-      user => this._changeState(user),
-      error => console.trace(error),
+    this.userAuth = this.af.auth.pipe(
+      map(user => this._changeState(user))
     );
   };
 
@@ -39,21 +39,23 @@ export class AuthenticationService {
   }
 
   findbyIds(ids: string[]) {
-    return  this.http.get('users')
-      .map(res => res.json().data)
-      .map(users => users.filter(user => ids.indexOf(user.id) > -1))
-      .map(users => users.map(user => new User(user)))
+    return  this.http.get('users').pipe(
+      map(res => res.json().data),
+      map(users => users.filter(user => ids.indexOf(user.id) > -1)),
+      map(users => users.map(user => new User(user)))
+    )
   }
 
   findbyUID(id: string){
-    return this.http.get(`users/${id}`)
-      .map(res => res.json().data)
+    return this.http.get(`users/${id}`).pipe(
+      map(res => res.json().data)
+    )
   }
 
   getAccessToken(userAuth) {
-    return this.http.post("users/auth", userAuth)
-      .map(res => res.json())
-      .map(data => {
+    return this.http.post("users/auth", userAuth).pipe(
+      map(res => res.json()),
+      map(data => {
         let token = data.token;
         localStorage.setItem('access_token', token);
 
@@ -62,17 +64,18 @@ export class AuthenticationService {
           user: data.user
         })
       })
+    )
   }
 
   updateUserAuth(userAuth) {
     let user = userAuth.user;
 
-    return this.findbyUID(user.id).map(
-      user => {
+    return this.findbyUID(user.id).pipe(
+      map(user => {
         return Object.assign({}, userAuth, {
           user: new User(user)
         });
-      }
+      })
     )
   }
 

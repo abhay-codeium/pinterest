@@ -8,7 +8,8 @@ import {
   Headers,
   Request
 } from '@angular/http';
-import { Observable } from 'rxjs/Observable';
+import { Observable, throwError } from 'rxjs';
+import { map, catchError, tap, finalize } from 'rxjs/operators';
 import { LoaderService } from "./loader";
 import { environment } from '../../environments/environment';
 import { AppState } from '../reducers/index';
@@ -43,15 +44,17 @@ export class HttpService extends Http {
   get(url: string, options?: RequestOptionsArgs): Observable<any> {
     this.requestInterceptor();
     return super.get(this.getFullUrl(url), this.requestOptions(options))
-      .catch(this.onCatch)
-      .do((res: Response) => {
-        this.onSubscribeSuccess(res);
-      }, (error: any) => {
-        this.onSubscribeError(error);
-      })
-      .finally(() => {
-        this.onFinally();
-      });
+      .pipe(
+        catchError(this.onCatch),
+        tap((res: Response) => {
+          this.onSubscribeSuccess(res);
+        }, (error: any) => {
+          this.onSubscribeError(error);
+        }),
+        finalize(() => {
+          this.onFinally();
+        })
+      );
   }
 
   getLocal(url: string, options?: RequestOptionsArgs): Observable<any> {
@@ -68,15 +71,17 @@ export class HttpService extends Http {
   post(url: string, body: any, options?: RequestOptionsArgs): Observable<any> {
     this.requestInterceptor();
     return super.post(this.getFullUrl(url), body, this.requestOptions(options))
-      .catch(this.onCatch)
-      .do((res: Response) => {
-        this.onSubscribeSuccess(res);
-      }, (error: any) => {
-        this.onSubscribeError(error);
-      })
-      .finally(() => {
-        this.onFinally();
-      });
+      .pipe(
+        catchError(this.onCatch),
+        tap((res: Response) => {
+          this.onSubscribeSuccess(res);
+        }, (error: any) => {
+          this.onSubscribeError(error);
+        }),
+        finalize(() => {
+          this.onFinally();
+        })
+      );
   }
 
   /**
@@ -89,15 +94,17 @@ export class HttpService extends Http {
   put(url: string, body: any, options?: RequestOptionsArgs): Observable<any> {
     this.requestInterceptor();
     return super.put(this.getFullUrl(url), body, this.requestOptions(options))
-      .catch(this.onCatch)
-      .do((res: Response) => {
-        this.onSubscribeSuccess(res);
-      }, (error: any) => {
-        this.onSubscribeError(error);
-      })
-      .finally(() => {
-        this.onFinally();
-      });
+      .pipe(
+        catchError(this.onCatch),
+        tap((res: Response) => {
+          this.onSubscribeSuccess(res);
+        }, (error: any) => {
+          this.onSubscribeError(error);
+        }),
+        finalize(() => {
+          this.onFinally();
+        })
+      );
   }
 
   /**
@@ -109,15 +116,17 @@ export class HttpService extends Http {
   delete(url: string, options?: RequestOptionsArgs): Observable<any> {
     this.requestInterceptor();
     return super.delete(this.getFullUrl(url), this.requestOptions(options))
-      .catch(this.onCatch)
-      .do((res: Response) => {
-        this.onSubscribeSuccess(res);
-      }, (error: any) => {
-        this.onSubscribeError(error);
-      })
-      .finally(() => {
-        this.onFinally();
-      });
+      .pipe(
+        catchError(this.onCatch),
+        tap((res: Response) => {
+          this.onSubscribeSuccess(res);
+        }, (error: any) => {
+          this.onSubscribeError(error);
+        }),
+        finalize(() => {
+          this.onFinally();
+        })
+      );
   }
 
 
@@ -170,7 +179,7 @@ export class HttpService extends Http {
    */
   private onCatch(error: any, caught: Observable<any>): Observable<any> {
     this.loaderService.popError();
-    return Observable.throw(error);
+    return throwError(error);
   }
 
   /**

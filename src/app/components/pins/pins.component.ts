@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Pin } from '../../models/pin';
 import { AuthenticationService } from '../../services/authentication';
-import { Observable } from 'rxjs/Observable';
+import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import * as fromRoot from '../../reducers';
 import * as pin from '../../actions/pin';
@@ -38,7 +38,7 @@ export class PinsComponent implements OnInit {
   }
 
   createRange(len= 20) {
-    let arr = [];
+    let arr: number[] = [];
     for (let i = 0; i < len ; i++) {
       arr.push(i);
     }
